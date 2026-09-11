@@ -1,1 +1,1 @@
-# SnooX_vexv5_code
+#everybody accept the ProtoDock organisation invite, you will be added to the snoox-member and additionally to snoox-coder team(s) depending on your role. Even the non coders intrested in the code should join, they will be allowed read access.
