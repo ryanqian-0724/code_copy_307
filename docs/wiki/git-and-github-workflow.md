@@ -502,11 +502,103 @@ Your branch will now appear on GitHub.
 
 # 14. Create a Pull Request
 
-Once your branch is pushed, create a Pull Request:
+Once your branch has been pushed to GitHub, you need to create a **Pull Request (PR) on the GitHub website**.
+
+**This step is done in your web browser on GitHub, not in PowerShell or the terminal.**
+
+### Step 1 — Open the SnooX repository
+
+Go to the SnooX repository on GitHub:
+
+```text
+https://github.com/eyus00/snoox
+```
+
+Make sure you are signed into the GitHub account that has access to the repository.
+
+### Step 2 — Open your branch
+
+On the repository page, use the **branch selector** to find your branch.
+
+For example:
+
+```text
+feature/autonomous
+```
+
+You should see the code and commits you pushed from your computer.
+
+### Step 3 — Create the Pull Request
+
+GitHub will often show a message such as:
+
+```text
+feature/autonomous had recent pushes
+Compare & pull request
+```
+
+Click **Compare & pull request**.
+
+If you do not see this button, open the repository's **Pull requests** tab and select **New pull request**.
+
+### Step 4 — Check the branches
+
+On the Pull Request page, make sure the branches are:
+
+```text
+base: main
+compare: feature/autonomous
+```
+
+This means:
 
 ```text
 feature/autonomous → main
 ```
+
+Your feature branch is the branch containing your changes, and `main` is the branch you are asking to merge those changes into.
+
+### Step 5 — Describe your changes
+
+Give the Pull Request a clear title.
+
+For example:
+
+```text
+Add autonomous intake routine
+```
+
+In the description, briefly explain:
+
+- What you changed
+- Why you changed it
+- How you tested it
+- Anything the reviewer should pay attention to
+
+For example:
+
+```text
+Added the intake sequence used during autonomous.
+
+Tested:
+- Code builds successfully
+- Autonomous routine tested on the V5 robot
+
+Notes:
+- Intake timing may need further tuning
+```
+
+### Step 6 — Submit the Pull Request
+
+When everything looks correct, click:
+
+```text
+Create pull request
+```
+
+The Pull Request now exists on GitHub and is ready for the team to review.
+
+> **Important:** Creating a Pull Request is a GitHub website action. You do not type a `git pull request` command into PowerShell.
 
 A Pull Request means:
 
@@ -631,10 +723,30 @@ git commit -m "Describe what you changed"
 git push
 ```
 
-## Step 7 — Create a Pull Request
+## Step 7 — Create a Pull Request on GitHub
+
+**Do this on the GitHub website, not in PowerShell/CMD.**
+
+1. Open the **SnooX repository** on GitHub.
+2. Open your pushed branch, for example:
+   ```text
+   feature/my-task
+   ```
+3. Click **Compare & pull request**.
+
+   If the button does not appear, go to **Pull requests → New pull request**.
+4. Check that:
+   ```text
+   base: main
+   compare: feature/my-task
+   ```
+5. Add a clear title and description explaining your changes and how you tested them.
+6. Click **Create pull request**.
+
+The result should be:
 
 ```text
-feature/my-task → main
+feature/my-task → Pull Request → main
 ```
 
 ## Step 8 — Review
@@ -668,7 +780,7 @@ You can use **GitHub Desktop** for many Git operations instead of the terminal.
 | Commit | `git commit` | Commit button |
 | Push | `git push` | Push origin |
 | Pull | `git pull` | Fetch/Pull |
-| Create PR | — | Create Pull Request |
+| Create PR | — | Create Pull Request (opens GitHub) |
 
 It is completely fine to use GitHub Desktop.
 
@@ -1058,11 +1170,21 @@ git commit -m "Describe what you changed"
 git push
 ```
 
-Create a Pull Request:
+## Create Pull Request
 
-```text
-feature/my-task → main
-```
+**Switch from PowerShell to your web browser for this step.**
+
+On the **GitHub website**:
+
+1. Open the `eyus00/snoox` repository.
+2. Open your pushed branch.
+3. Click **Compare & pull request**.
+4. Make sure the Pull Request is:
+   ```text
+   feature/my-task → main
+   ```
+5. Add a title and description.
+6. Click **Create pull request**.
 
 ## After merging
 
