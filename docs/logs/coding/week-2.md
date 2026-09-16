@@ -12,7 +12,7 @@
 ## Anant
 
 - got the brain working:
-![alt text](https://imgur.com/a/3UqXnMo)
+![alt text](https://i.imgur.com/x09EknK.jpeg)
 
 ## Aeyush
 
