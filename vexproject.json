@@ -1,0 +1,10 @@
+{
+  "extension": {
+    "version": "0.4.0"
+  },
+  "project": {
+    "platform": "V5",
+    "language": "Python",
+    "name": "SnooX"
+  }
+}
