@@ -14,6 +14,7 @@
 ## Anant
 
 - got the brain working:
+- got the controller working
 ![alt text](https://i.imgur.com/x09EknK.jpeg)
 
 ## Aeyush
