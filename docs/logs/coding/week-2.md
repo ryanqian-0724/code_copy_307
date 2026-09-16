@@ -9,6 +9,8 @@
 
 ## Zixi
 
+- worked with anant and we both got wifi, setup, brain, and printing/controller ready
+
 ## Anant
 
 - got the brain working:
