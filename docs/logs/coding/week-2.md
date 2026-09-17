@@ -17,6 +17,8 @@
 - got the controller working
 ![alt text](https://i.imgur.com/x09EknK.jpeg)
 
-## Aeyush
+## Aayush
 
 ## Haorui
+- write codes for motors
+- make motors moving using spin/spin_for function
