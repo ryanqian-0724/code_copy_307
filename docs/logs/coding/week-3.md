@@ -1,6 +1,10 @@
-# Kauri and Zixi
+# Kauri
 
-- Tank controls
+- researched syntax and documentation
+
+# Zixi
+
+- made the code for the tank controls
 
 # Haorui
 
