@@ -1,5 +1,9 @@
 {
-	"python.analysis.stubPath": "/Users/eyus00/Library/Application Support/Code/User/globalStorage/vexrobotics.vexcode/sdk/python/V5/V5_1_0_1_25/vexv5/stubs",
+	"python.analysis.extraPaths": [
+		"${env:HOME}/Library/Application Support/Code/User/globalStorage/vexrobotics.vexcode/sdk/python/V5/V5_1_0_1_25/vexv5/stubs",
+		"${env:USERPROFILE}/AppData/Roaming/Code/User/globalStorage/vexrobotics.vexcode/sdk/python/V5/V5_1_0_1_25/vexv5/stubs"
+	],
 	"python.analysis.diagnosticMode": "workspace",
-	"python.analysis.typeCheckingMode": "basic"
+	"python.analysis.typeCheckingMode": "basic",
+	"python.analysis.stubPath": "c:\\Users\\Nancy\\AppData\\Roaming\\Code\\User\\globalStorage\\vexrobotics.vexcode\\sdk\\python\\V5\\V5_1_0_1_25\\vexv5\\stubs"
 }
