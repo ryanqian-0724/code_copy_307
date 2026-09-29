@@ -2,13 +2,13 @@ from vex import *
 
 # Initialize Brain and Controller
 brain = Brain()
-controller = Controller(PRIMARY)
+controller = Controller()
 
 # Motor Definitions
-motor1 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False) # Left Up
-motor2 = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False) # Left Down
-motor3 = Motor(Ports.PORT13, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
-motor4 = Motor(Ports.PORT4, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
+motor1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False) # Left Up
+motor2 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Down
+motor3 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
+motor4 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
 
 lefts = MotorGroup(motor1, motor2)
 rights = MotorGroup(motor3, motor4)
