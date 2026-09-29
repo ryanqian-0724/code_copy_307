@@ -5,10 +5,10 @@ brain = Brain()
 controller = Controller(PRIMARY)
 
 # Motor Definitions
-motor1 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False) # Left Up
-motor2 = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False) # Left Down
-motor3 = Motor(Ports.PORT13, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
-motor4 = Motor(Ports.PORT4, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
+motor1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False) # Left Up
+motor2 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Down
+motor3 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
+motor4 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
 
 lefts = MotorGroup(motor1, motor2)
 rights = MotorGroup(motor3, motor4)
@@ -37,6 +37,12 @@ def changebreak():
 
 deadband = 5
 
+def map_joystick(val):
+    if abs(val) < deadband:
+        return 0
+    # Cubic curve scaled for [-100, 100] percent input
+    return (val ** 3) / 10000.0
+
 while True:
     if controller.buttonLeft.pressing():
         if not button_was_pressed:
@@ -44,14 +50,8 @@ while True:
             button_was_pressed = True
     else:
         button_was_pressed = False
-
-    leftpower = controller.axis3.position()
-    rightpower = controller.axis2.position()
-
-    if abs(leftpower) < deadband:
-        leftpower = 0
-    if abs(rightpower) < deadband:
-        rightpower = 0
+    leftpower = map_joystick(controller.axis3.position())
+    rightpower = map_joystick(controller.axis2.position())
 
     lefts.spin(FORWARD, leftpower, PERCENT)
     rights.spin(FORWARD, rightpower, PERCENT)
