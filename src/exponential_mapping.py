@@ -19,4 +19,5 @@ def exponential_mapping(axis_value):
     exponent_factor = 3
 
     # Apply the exponential mapping
+    axis_value = abs(axis_value) / 100.0
     return (axis_value ** exponent_factor)/ (100.0 ** (exponent_factor - 1))
