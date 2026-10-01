@@ -5,13 +5,13 @@ brain = Brain()
 controller = Controller()
 
 # Motor Definitions
-motor1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False) # Left Up
-motor2 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Down
-motor3 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
-motor4 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
+motor1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False) # right up
+motor2 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # right down
+motor3 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)  # left up (Reversed)
+motor4 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)   # left down (Reversed)
 
-lefts = MotorGroup(motor1, motor2)
-rights = MotorGroup(motor3, motor4)
+rights = MotorGroup(motor1, motor2)
+lefts = MotorGroup(motor3, motor4)
 
 # Track current brake mode state manually
 current_brake_mode = BRAKE
