@@ -12,12 +12,35 @@ from vex import *
 brain = Brain()
 controller = Controller()
 
-# Drive motors
-# Adjust port numbers and True/False settings to match your physical robot
-left_drive_1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
-left_drive_2 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
-right_drive_1 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
-right_drive_2 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+# Define motors
+motorLeftUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)  
+motorRightDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False) 
+
+# Define motor groups
+rights = MotorGroup(motorRightUp, motorRightDown)
+lefts = MotorGroup(motorLeftUp, motorLeftDown)
+
+current_brake_mode = BRAKE
+lefts.set_stopping(current_brake_mode)
+rights.set_stopping(current_brake_mode) 
+def changebreak():
+    global current_brake_mode
+    if current_brake_mode == BRAKE:
+        current_brake_mode = COAST
+    elif current_brake_mode == COAST:
+        current_brake_mode = HOLD
+    else:
+        current_brake_mode = BRAKE
+    
+    lefts.set_stopping(current_brake_mode)
+    rights.set_stopping(current_brake_mode)
+    
+    controller.screen.clear_line(1)
+    controller.screen.set_cursor(1, 1)
+
+button_was_pressed = False
 
 def drive_task():
     # Deadband threshold to stop joystick drift
@@ -42,10 +65,8 @@ def drive_task():
         drive_right = power - turn
 
         # Apply calculated speeds to drivetrain motors
-        left_drive_1.spin(FORWARD, drive_left, PERCENT)
-        left_drive_2.spin(FORWARD, drive_left, PERCENT)
-        right_drive_1.spin(FORWARD, drive_right, PERCENT)
-        right_drive_2.spin(FORWARD, drive_right, PERCENT)
+        lefts.spin(FORWARD, drive_left, PERCENT)
+        rights.spin(FORWARD, drive_right, PERCENT)
 
         # Brief pause to keep CPU usage low
         sleep(10)
