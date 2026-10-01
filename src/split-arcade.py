@@ -24,7 +24,8 @@ lefts = MotorGroup(motorLeftUp, motorLeftDown)
 
 current_brake_mode = BRAKE
 lefts.set_stopping(current_brake_mode)
-rights.set_stopping(current_brake_mode) 
+rights.set_stopping(current_brake_mode)
+
 def changebreak():
     global current_brake_mode
     if current_brake_mode == BRAKE:
@@ -36,13 +37,10 @@ def changebreak():
     
     lefts.set_stopping(current_brake_mode)
     rights.set_stopping(current_brake_mode)
-    
-    controller.screen.clear_line(1)
-    controller.screen.set_cursor(1, 1)
 
 button_was_pressed = False
 
-def drive_task():
+def split_arcade():
     # Deadband threshold to stop joystick drift
     deadband = 15
 
@@ -72,4 +70,4 @@ def drive_task():
         sleep(10)
 
 # Start drive control in a background thread
-drive = Thread(drive_task)
+drive = Thread(split_arcade)
