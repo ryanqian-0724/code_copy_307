@@ -1,73 +1,54 @@
-# ---------------------------------------------------------------------------- #
-#                                                                              #
-#   Module:       split-arcade.py                                                      #
-#   Author:       eyus00                                                      #
-#   Description:  V5 Project  Split Arcade Drivetrain               #
-#                                                                              #
-# ---------------------------------------------------------------------------- #
-
 from vex import *
 
-# Brain and Controller setup
+# Brain and Controller
 brain = Brain()
 controller = Controller()
 
-# Define motors
+# Motors
 motorLeftUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
 motorLeftDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)  
-motorRightDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False) 
+motorRightUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
 
-# Define motor groups
-rights = MotorGroup(motorRightUp, motorRightDown)
+# Motor groups
 lefts = MotorGroup(motorLeftUp, motorLeftDown)
+rights = MotorGroup(motorRightUp, motorRightDown)
 
+# Brake mode
 current_brake_mode = BRAKE
 lefts.set_stopping(current_brake_mode)
 rights.set_stopping(current_brake_mode)
 
-def changebreak():
+
+def changebrake():
     global current_brake_mode
+
     if current_brake_mode == BRAKE:
         current_brake_mode = COAST
     elif current_brake_mode == COAST:
         current_brake_mode = HOLD
     else:
         current_brake_mode = BRAKE
-    
+
     lefts.set_stopping(current_brake_mode)
     rights.set_stopping(current_brake_mode)
 
-button_was_pressed = False
 
 def split_arcade():
-    # Deadband threshold to stop joystick drift
-    deadband = 15
-
-    # Main driver control loop
     while True:
-        # Split Arcade Inputs:
-        # Axis 3 = Left stick Up/Down (Forward / Reverse)
-        # Axis 1 = Right stick Left/Right (Turning)
         power = controller.axis3.position()
         turn = controller.axis1.position()
 
-        # Ignore tiny joystick drift near zero
-        if abs(power) < deadband:
-            power = 0
-        if abs(turn) < deadband:
-            turn = 0
+        left_power = power + turn
+        right_power = power - turn
 
-        # Calculate motor power for each side
-        drive_left = power + turn
-        drive_right = power - turn
+        lefts.spin(FORWARD, left_power, PERCENT)
+        rights.spin(FORWARD, right_power, PERCENT)
 
-        # Apply calculated speeds to drivetrain motors
-        lefts.spin(FORWARD, drive_left, PERCENT)
-        rights.spin(FORWARD, drive_right, PERCENT)
-
-        # Brief pause to keep CPU usage low
         sleep(10)
 
-# Start drive control in a background thread
+
+# Run the driving code separately so the robot can drive while other code
+# (like the intake, arm, or buttons) runs at the same time.
 drive = Thread(split_arcade)
+
