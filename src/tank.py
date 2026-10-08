@@ -5,10 +5,10 @@ brain = Brain()
 controller = Controller(PRIMARY)
 
 # Motor Definitions
-motor1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False) # Left Up
-motor2 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Down
-motor3 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
-motor4 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
+motor1 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Up
+motor2 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False) # Left Down
+motor3 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
+motor4 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
 
 lefts = MotorGroup(motor1, motor2)
 rights = MotorGroup(motor3, motor4)
@@ -50,8 +50,8 @@ while True:
             button_was_pressed = True
     else:
         button_was_pressed = False
-    leftpower = map_joystick(controller.axis3.position())
-    rightpower = map_joystick(controller.axis2.position())
+    leftpower = map_joystick(controller.axis2.position())
+    rightpower = map_joystick(controller.axis3.position())
 
     lefts.spin(FORWARD, leftpower, PERCENT)
     rights.spin(FORWARD, rightpower, PERCENT)
