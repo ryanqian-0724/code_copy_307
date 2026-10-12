@@ -5,10 +5,10 @@ from vex import *
 brain=Brain()
 
 # Define motors
-motorLeftUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)  
-motorRightDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False) 
+motorLeftUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
 
 # Define motor groups
 rights = MotorGroup(motorRightUp, motorRightDown)
@@ -35,4 +35,4 @@ def arcade():
             # Short sleep to give time to other tasks and prevent CPU overload
             wait(20, MSEC)
 
-arcade()
+drive = Thread(arcade)
