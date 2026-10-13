@@ -2,7 +2,7 @@ from vex import *
 
 # Initialize Brain and Controller
 brain = Brain()
-controller = Controller()
+controller = Controller(PRIMARY)
 
 # Motor Definitions
 motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
@@ -10,8 +10,8 @@ motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
 motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
 motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
 
-rights = MotorGroup(motorRightUp, motorRightDown)
-lefts = MotorGroup(motorLeftUp, motorLeftDown)
+lefts = MotorGroup(motor1, motor2)
+rights = MotorGroup(motor3, motor4)
 
 # Track current brake mode state manually
 current_brake_mode = COAST  # Default is COAST, can be changed to BRAKE or HOLD

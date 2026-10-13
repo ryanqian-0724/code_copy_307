@@ -1,6 +1,14 @@
+# ---------------------------------------------------------------------------- #
+#                                                                              #
+#   Module:       split-arcade.py                                                      #
+#   Author:       eyus00                                                      #
+#   Description:  V5 Project  Split Arcade Drivetrain               #
+#                                                                              #
+# ---------------------------------------------------------------------------- #
+
 from vex import *
 
-# Brain and Controller
+# Brain and Controller setup
 brain = Brain()
 controller = Controller()
 
@@ -51,8 +59,11 @@ def split_arcade():
         power = controller.axis3.position()
         turn = controller.axis1.position()
 
-        left_power = power + turn
-        right_power = power - turn
+        # Ignore tiny joystick drift near zero
+        if abs(power) < deadband:
+            power = 0
+        if abs(turn) < deadband:
+            turn = 0
 
         if abs(left_power) < deadband:
             left_power = 0
