@@ -5,55 +5,60 @@ brain = Brain()
 controller = Controller(PRIMARY)
 
 # Motor Definitions
-motor1 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False) # Left Up
-motor2 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False) # Left Down
-motor3 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)  # Right Up (Reversed)
-motor4 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)   # Right Down (Reversed)
+motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
 
 lefts = MotorGroup(motor1, motor2)
 rights = MotorGroup(motor3, motor4)
 
 # Track current brake mode state manually
-current_brake_mode = BRAKE
+current_brake_mode = COAST  # Default is COAST, can be changed to BRAKE or HOLD
 lefts.set_stopping(current_brake_mode)
 rights.set_stopping(current_brake_mode)
 
-button_was_pressed = False
+buttonLeft_was_pressed = False
+deadband = 0                        #joystick deadband to prevent drift when joysticks are near center position 
 
-def changebreak():
-    global current_brake_mode
-    if current_brake_mode == BRAKE:
-        current_brake_mode = COAST
-    elif current_brake_mode == COAST:
-        current_brake_mode = HOLD
-    else:
-        current_brake_mode = BRAKE
-    
-    lefts.set_stopping(current_brake_mode)
-    rights.set_stopping(current_brake_mode)
-    
-    controller.screen.clear_line(1)
-    controller.screen.set_cursor(1, 1)
+def changebrake():
+    global current_brake_mode     #Defualt is COAST, can be changed to BRAKE or HOLD
+    global buttonLeft_was_pressed
+    while True:
+        if controller.buttonLeft.pressing():
+            if not buttonLeft_was_pressed:
+                if current_brake_mode == BRAKE:
+                    current_brake_mode = COAST
+                elif current_brake_mode == COAST:
+                    current_brake_mode = HOLD
+                else:
+                    current_brake_mode = BRAKE
 
-deadband = 5
+                lefts.set_stopping(current_brake_mode)
+                rights.set_stopping(current_brake_mode)
+                buttonLeft_was_pressed = True
+        else:
+            buttonLeft_was_pressed = False
+            
+        wait(20, MSEC)  # Short sleep to give time to other tasks and prevent CPU overload
 
-def map_joystick(val):
-    if abs(val) < deadband:
-        return 0
-    # Cubic curve scaled for [-100, 100] percent input
-    return (val ** 3) / 10000.0
 
-while True:
-    if controller.buttonLeft.pressing():
-        if not button_was_pressed:
-            changebreak()
-            button_was_pressed = True
-    else:
-        button_was_pressed = False
-    leftpower = map_joystick(controller.axis2.position())
-    rightpower = map_joystick(controller.axis3.position())
+def tank_drive():
+    while True:
+        global deadband
 
-    lefts.spin(FORWARD, leftpower, PERCENT)
-    rights.spin(FORWARD, rightpower, PERCENT)
+        left_power = controller.axis3.position()
+        right_power = controller.axis2.position()
 
-    wait(20, MSEC)
+        if abs(left_power) < deadband:
+            left_power = 0
+        if abs(right_power) < deadband:
+            right_power = 0
+
+        lefts.spin(FORWARD, left_power, PERCENT)
+        rights.spin(FORWARD, right_power, PERCENT)
+
+        wait(20, MSEC)
+
+drive = Thread(tank_drive)
+change_brake = Thread(changebrake)

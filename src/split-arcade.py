@@ -12,22 +12,50 @@ from vex import *
 brain = Brain()
 controller = Controller()
 
-# Drive motors
-# Adjust port numbers and True/False settings to match your physical robot
-left_drive_1 = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
-left_drive_2 = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
-right_drive_1 = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
-right_drive_2 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+# Motors
+motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
 
-def drive_task():
-    # Deadband threshold to stop joystick drift
-    deadband = 15
+# Motor groups
+lefts = MotorGroup(motorLeftUp, motorLeftDown)
+rights = MotorGroup(motorRightUp, motorRightDown)
 
-    # Main driver control loop
+# Brake mode
+current_brake_mode = COAST
+lefts.set_stopping(current_brake_mode)
+rights.set_stopping(current_brake_mode)
+
+buttonLeft_was_pressed = False
+deadband = 0
+
+def changebrake():
+    global current_brake_mode
+    global buttonLeft_was_pressed
     while True:
-        # Split Arcade Inputs:
-        # Axis 3 = Left stick Up/Down (Forward / Reverse)
-        # Axis 1 = Right stick Left/Right (Turning)
+        if controller.buttonLeft.pressing():
+            if not buttonLeft_was_pressed:
+                if current_brake_mode == BRAKE:
+                    current_brake_mode = COAST
+                elif current_brake_mode == COAST:
+                    current_brake_mode = HOLD
+                else:
+                    current_brake_mode = BRAKE
+
+                lefts.set_stopping(current_brake_mode)
+                rights.set_stopping(current_brake_mode)
+                buttonLeft_was_pressed = True
+        else:
+            buttonLeft_was_pressed = False
+
+        wait(20, MSEC)  # Short sleep to give time to other tasks and prevent CPU overload
+
+
+def split_arcade():
+    while True:
+        global deadband
+
         power = controller.axis3.position()
         turn = controller.axis1.position()
 
@@ -37,18 +65,18 @@ def drive_task():
         if abs(turn) < deadband:
             turn = 0
 
-        # Calculate motor power for each side
-        drive_left = power - turn
-        drive_right = power + turn
+        if abs(left_power) < deadband:
+            left_power = 0
+        if abs(right_power) < deadband:
+            right_power = 0
 
-        # Apply calculated speeds to drivetrain motors
-        left_drive_1.spin(FORWARD, drive_left, PERCENT)
-        left_drive_2.spin(FORWARD, drive_left, PERCENT)
-        right_drive_1.spin(FORWARD, drive_right, PERCENT)
-        right_drive_2.spin(FORWARD, drive_right, PERCENT)
+        lefts.spin(FORWARD, left_power, PERCENT)
+        rights.spin(FORWARD, right_power, PERCENT)
 
-        # Brief pause to keep CPU usage low
-        sleep(10)
+        wait(20, MSEC)  
 
-# Start drive control in a background thread
-drive = Thread(drive_task)
+# Run the driving code separately so the robot can drive while other code
+# (like the intake, arm, or buttons) runs at the same time.
+drive = Thread(split_arcade)
+change_brake = Thread(changebrake)
+
