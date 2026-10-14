@@ -1,6 +1,6 @@
 # SnooX Codebase Overview
 
-*Written 2026-10-14. Describes the repository as provided in `snoox-main.zip`, plus the new `src/robot/` package added on top of it.*
+*Written 2026-10-14. Describes the repository as provided in `snoox-main.zip`, plus one new file, `src/robot.py`.*
 
 **Game:** 2026-2027 *Override* (see `core-rules.md`). **Platform:** VEX V5, Python, VEX VS Code extension. **Project name:** SnooX, program slot 8.
 
@@ -10,13 +10,14 @@
 
 | Area | Original repo | This version |
 |---|---|---|
-| Robot code layout | Several independent single-file programs in `src/` (tank, arcade, split arcade, PID, template) | Same files, **untouched**, plus a new modular package `src/robot/` |
-| Elevator / crane | Not implemented (strategy log chose "automatic height" crane, no code) | New `elevator.py` with manual control, presets, soft limits, torque cap and overheat cut-out |
-| Tunable numbers | Hard-coded in every file | All in `src/robot/modules/config.py` |
-| Multi-file support | None; every program is self-contained | `src/robot/bundle.py` merges modules into one file (`dist/robot.py`) because the VEX extension builds one `.py` file only |
+| Robot code | Several independent single-file programs in `src/` (tank, arcade, split arcade, PID, template) | Same files, **untouched**, plus **one new file: `src/robot.py`** |
+| Elevator / crane | Not implemented (strategy log chose "automatic height" crane, no code) | In `robot.py`: manual control, presets, soft limits, torque cap, overheat cut-out |
+| Tunable numbers | Hard-coded in every file | One CONFIG block at the top of `robot.py` |
+| Drive style | One program per style | `DRIVE_MODE = "tank"` or `"split_arcade"` in `robot.py` |
+| Build procedure | Set the file in settings, build | **Same.** No extra steps, no bundler, no generated files |
 | Documentation | Wiki: rules, git, setup, howto | Wiki now also has this file |
 
-**No existing file was modified or deleted.** Known problems in the existing files are listed in section 6 so the team can decide how to fix them; they were deliberately not changed silently.
+**No existing file was modified or deleted.** Known problems in the existing files are in section 6; they were deliberately not changed silently.
 
 ---
 
@@ -42,21 +43,14 @@ snoox-main/
 |       |-- setup-guide.md         first-time setup (Scoop, Git, VS Code, VEX extension)
 |       `-- codebase-overview.md   <- this file (NEW)
 `-- src/
-    |-- tank.py                    tank drive + brake-mode toggle   (project main)
+    |-- tank.py                    tank drive + brake-mode toggle   (current project main)
     |-- arcade.py                  arcade drive
     |-- split-arcade.py            split-arcade drive + brake toggle
     |-- drive_pid.py               PID drive-distance experiment
     |-- main.py                    split-arcade variant using threads
     |-- main-template.py           VEX example-style template (drive + arm + claw + aux)
     |-- test_controller_deadband.py  prints joystick axes for finding drift
-    `-- robot/                     (NEW)
-        |-- bundle.py              merges modules into one file
-        |-- modules/
-        |   |-- config.py          all tunables
-        |   |-- drivetrain.py      tank drive + brake toggle
-        |   |-- elevator.py        elevator subsystem
-        |   `-- main_robot.py      brain, controller, thread start-up
-        `-- dist/robot.py          GENERATED bundle to download to the brain
+    `-- robot.py                   (NEW) full robot: drivetrain + elevator, one file
 ```
 
 ---
@@ -64,6 +58,7 @@ snoox-main/
 ## 3. The existing code (unchanged)
 
 All programs start with `from vex import *`, create a `Brain()` and usually a `Controller()`, define motors with `Motor(port, gear_ratio, reversed)`, and run control loops in `Thread`s. They are **alternatives**, not parts of one program: the extension builds whichever file is set as `python.main`.
+
 
 | File | What it does | Controls | Notes |
 |---|---|---|---|
@@ -89,58 +84,39 @@ All drive motors are `RATIO_18_1` on ports 1, 10, 11 and 20, but **which side ea
 | `main.py` | 1 and 10 | 20 and 11 (reversed) |
 | `main-template.py` | 1 and 11 | 10 and 20 (reversed) |
 
-The new `src/robot/` package uses the `tank.py` mapping, because `tank.py` is the project main. **Check the real robot wiring before first run.**
+`tank.py` and `split-arcade.py` have the **verified-correct** mapping (left 1 and 11 reversed, right 10 and 20). The new `src/robot.py` uses exactly that. The other files' maps are older experiments.
 
 ---
 
-## 4. The new `src/robot/` package
+## 4. The new file: `src/robot.py`
 
-### 4.1 Why a package and a bundler
+One self-contained program, same style as the others (`from vex import *`, motors, `Thread`s). It is organised in labelled sections:
 
-The VEX extension builds **one selected `.py` file**. Sibling `import config` style imports do not work on the brain, so splitting code across files would normally be impossible. `bundle.py` solves this: it concatenates the modules in a fixed order into `dist/robot.py`, which is the single file you build and download.
+1. **CONFIG**: every number you may want to change.
+2. **DEVICES**: brain, controller, drive motor groups, elevator motor group.
+3. **DRIVETRAIN**: `drive_task()` thread.
+4. **ELEVATOR**: `elevator_task()` thread and helpers.
+5. **START**: starts the two threads.
 
-Consequence: all modules share **one flat namespace** after bundling. That is why names are prefixed (`drive_`, `elev_`) and why the bundler checks for collisions.
-
-### 4.2 `bundle.py`
-
-Run from anywhere with a normal PC Python (not on the brain):
-
-```
-python src/robot/bundle.py
-```
-
-What it does:
-
-1. Reads the modules listed in `ORDER` (`config`, `drivetrain`, `elevator`, `main_robot`). **Order matters**: `config` first (everything uses it), `main_robot` last (it starts the threads).
-2. Parses each module with `ast` and collects its top-level names (functions, classes, assigned variables).
-3. **Fails the build** if two modules define the same name, or if a module contains a local `import` (unsupported on the brain). Imports from `vex` are allowed.
-4. Removes each module's own `from vex import *` and writes a single one at the top of the output.
-5. Writes `dist/robot.py` and checks that the result is valid Python.
-
-To add a new subsystem: create `modules/<name>.py`, prefix its names, add `"<name>"` to `ORDER` before `"main_robot"`, create its `Thread` in `main_robot.py`, then re-run the bundler.
-
-`dist/robot.py` is **generated**: do not edit it by hand, your changes will be overwritten. Edit `modules/` and re-bundle.
-
-### 4.3 `modules/config.py`
-
-Only constants. Uses `Ports`, `GearSetting` at import time, which is fine because the bundle imports `vex` first.
+### 4.1 CONFIG
 
 | Group | Names | Meaning |
 |---|---|---|
-| Drivetrain | `DRIVE_LEFT_PORTS`, `DRIVE_RIGHT_PORTS`, `DRIVE_LEFT_REVERSED`, `DRIVE_RIGHT_REVERSED`, `DRIVE_DEADBAND` (15), `DRIVE_LOOP_MS` (20) | Wiring and joystick handling |
+| Drivetrain | `DRIVE_MODE` ("tank" or "split_arcade"), `DRIVE_LEFT_PORTS` (1, 11), `DRIVE_RIGHT_PORTS` (10, 20), `DRIVE_LEFT_REVERSED` (True), `DRIVE_RIGHT_REVERSED` (False), `DRIVE_DEADBAND` (15), `DRIVE_LOOP_MS` (20) | Ports and reverse flags are from `tank.py` / `split-arcade.py` |
 | Elevator wiring | `ELEV_PORTS` (5, 6), `ELEV_REVERSED` (False, True), `ELEV_GEARSET` (36:1) | **Placeholders**, set to the real build |
 | Elevator motion | `ELEV_MAX_TORQUE_PCT` (100), `ELEV_MANUAL_SPEED_PCT` (60), `ELEV_PRESET_SPEED_PCT` (80), `ELEV_LOOP_MS` (20) | Speed and force |
 | Elevator range | `ELEV_MIN_DEG` (0), `ELEV_MAX_DEG` (1000), `ELEV_PRESETS` (floor 0, low 300, mid 650, high 1000) | Degrees above the bottom. **Placeholders, measure on the robot** |
 | Protection | `ELEV_TEMP_LIMIT_C` (55) | Elevator stops above this temperature |
 
-### 4.4 `modules/drivetrain.py`
+### 4.2 Drivetrain
 
-- Builds `left_side` and `right_side` `MotorGroup`s from the config ports.
-- `drive_task()` (runs as a thread): axis 3 drives the left side, axis 2 the right side, each through `drive_apply_deadband()`.
-- The Left button cycles the stopping mode COAST, BRAKE, HOLD through `drive_cycle_brake()`. It is edge-triggered (acts once per press), same behavior as `tank.py` but without the global flags.
-- Starts in COAST like the original.
+- `left_side` and `right_side` are `MotorGroup`s built from the config ports; both start in COAST like the originals.
+- **Tank mode:** axis 3 drives the left side, axis 2 the right side.
+- **Split arcade mode:** axis 3 is forward/back, axis 1 is turn; left = power + turn, right = power - turn, clamped to -100..100. (This is the calculation that `split-arcade.py` is missing, see 6.3.)
+- Deadband (default 15) is applied to the joystick inputs in both modes.
+- The Left button cycles the stopping mode COAST, BRAKE, HOLD. It acts once per press (edge-triggered), same behavior as `tank.py` but without global flag variables.
 
-### 4.5 `modules/elevator.py`
+### 4.3 Elevator
 
 Uses a `MotorGroup` so two motors move together. Position is in **degrees from the bottom**.
 
@@ -154,22 +130,19 @@ Uses a `MotorGroup` so two motors move together. Position is in **degrees from t
 
 Safety behavior:
 - **Soft limits:** manual movement stops at the min/max degrees; presets are clamped to the range.
-- **Torque cap:** `set_max_torque` (default VEX torque is 50 %, here 100 % for lifting, lower it if the mechanism can jam).
-- **Overheat:** above `ELEV_TEMP_LIMIT_C` the group coasts, "ELEV HOT" prints on the controller, and normal control resumes once it cools.
+- **Torque cap:** `set_max_torque` (VEX default is 50 %; here 100 % for lifting, lower it if the mechanism can jam).
+- **Overheat:** above `ELEV_TEMP_LIMIT_C` the group coasts, "ELEV HOT" prints on the controller, and control resumes once it cools.
 - Manual input cancels a running preset.
 - Preset buttons are edge-triggered, so holding one sends a single move command instead of one every 20 ms.
 
-**Limitation:** the position starts at 0 whenever the program starts, so the elevator **must start at the bottom** (or be re-zeroed with Right). There is no limit switch or stall-detect homing yet.
+**Limitation:** position starts at 0 whenever the program starts, so the elevator **must start at the bottom** (or be re-zeroed with Right). There is no limit switch or stall-detect homing yet.
 
-### 4.6 `modules/main_robot.py`
-
-Creates `brain` and `controller` (`Controller(PRIMARY)`), then starts `drive = Thread(drive_task)` and `elevator = Thread(elevator_task)`. The drive and elevator modules use `controller` only inside their functions, so it is fine that it is defined later in the bundle, as long as the threads start after it exists.
-
-### 4.7 Controller map (new package)
+### 4.4 Controller map
 
 | Control | Function |
 |---|---|
 | Axis 3 / Axis 2 | Left / right drive (tank) |
+| Axis 3 / Axis 1 | Forward-back / turn (split arcade) |
 | Left button | Cycle brake mode |
 | L1 / L2 | Elevator up / down |
 | X / A / B / Y | Elevator floor / low / mid / high |
@@ -180,15 +153,13 @@ Creates `brain` and `controller` (`Controller(PRIMARY)`), then starts `drive = T
 ## 5. How to build and run
 
 1. Pull the repo and open it in VS Code with the VEX extension (see `setup-guide.md`).
-2. Edit `src/robot/modules/config.py` for the real ports and elevator numbers.
-3. Run `python src/robot/bundle.py`.
-4. Set `python.main` in `.vscode/vex_project_settings.json` to `src/robot/dist/robot.py` (currently `src/tank.py`). This was **not** changed in the repo.
-5. Build and download to slot 8 using the extension.
+2. Edit the CONFIG block at the top of `src/robot.py` (elevator ports and heights at minimum).
+3. Set `python.main` in `.vscode/vex_project_settings.json` to `src/robot.py` (currently `src/tank.py`; this was **not** changed in the repo). The same file is what you build and download to slot 8.
 
-To go back to the older programs, point `python.main` at the file you want.
+To go back to an older program, point `python.main` at that file. Adding a subsystem later just means adding another section and `Thread` to `robot.py`.
 
 ### First-run checklist
-- Put each motor on its expected port and check the spin direction; flip a reverse flag in `config.py` if needed.
+- Check each drive motor's spin direction; flip a reverse flag in CONFIG if needed.
 - Run `test_controller_deadband.py` to see drift and adjust `DRIVE_DEADBAND`.
 - Elevator at the bottom, power on, then test slowly: manual up and down before presets.
 - Measure the real top position in degrees (watch `elev_motors.position(DEGREES)`) and set `ELEV_MAX_DEG` and the presets.
@@ -211,7 +182,7 @@ To go back to the older programs, point `python.main` at the file you want.
 ## 7. Rules that constrain the code
 
 From `core-rules.md`:
-- **88 W total motor power**, and installed-but-unconnected motors count. A V5 Smart Motor is 11 W, so the legal maximum is **8 motors**. The new package uses 4 drive + 2 elevator = 6, leaving room for **2 more** (for example intake or claw).
+- **88 W total motor power**, and installed-but-unconnected motors count. A V5 Smart Motor is 11 W, so the legal maximum is **8 motors**. `robot.py` uses 4 drive + 2 elevator = 6, leaving room for **2 more** (for example intake or claw).
 - Robot must start within 18 x 18 x 18 in, so the elevator has to start retracted. This matches the "must start at the bottom" homing limitation above.
 - Driver control and autonomous have separate rules; **no autonomous routine exists yet** in any file.
 
@@ -219,9 +190,8 @@ From `core-rules.md`:
 
 ## 8. Suggested next steps
 
-- Fix or retire the broken files in section 6, or replace them with `src/robot/` and delete duplicates.
-- Decide on a single port map and update `config.py`.
-- Add an intake / claw module (spinning wheels were chosen in the strategy log) and an autonomous module following the same pattern.
+- Fix or retire the broken files in section 6, or replace them with `src/robot.py` and delete duplicates.
+- Add an intake / claw section (spinning wheels were chosen in the strategy log) and an autonomous routine to `robot.py`.
 - Add limit-switch or stall-based elevator homing.
-- Turn `drive_pid.py` into a reusable `drive_to(distance)` function in a module once tuned.
+- Turn `drive_pid.py` into a reusable `drive_to(distance)` function inside `robot.py` once tuned.
 - Log this work in `docs/logs/coding/week-3.md`.
