@@ -14,14 +14,13 @@ def get_position():
 
 postion = get_position()
 def crane_controll():
-    while True:
-        if controller.buttonR1.pressing():
+    
+    while controller.buttonR1.pressing():
             left_crane.spin(FORWARD, power , PERCENT)
             right_crane.spin(FORWARD, power, PERCENT)
-        if controller.buttonR2.pressing():
+    while controller.buttonR2.pressing():
             left_crane.spin(REVERSE, power , PERCENT)
             right_crane.spin(REVERSE, power, PERCENT)
-        wait(20, MSEC)
 
 Crane = Thread(crane_controll)
 
