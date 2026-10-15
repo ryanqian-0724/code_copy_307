@@ -11,22 +11,22 @@
 from vex import *
 
 # Brain should be defined by default
-brain=Brain()
+brain = Brain()
 
 # Define motors
-motorLeftUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)  
-motorRightDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)  
+motorRightDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
 
 # Define motor groups
 rights = MotorGroup(motorRightUp, motorRightDown)
 lefts = MotorGroup(motorLeftUp, motorLeftDown)
 
 # Define variables for PID control
-Kp = 0.0  # Proportional gain
+Kp = 0.5  # Proportional gain
 Ki = 0.0  # Integral gain
-Kd = 0.0  # Derivative gain
+Kd = 1.0  # Derivative gain
 
 target = 1127.9
 
@@ -55,8 +55,10 @@ def pid_drive():
         output = p + d  # Total output
         
         # Clamp output to motor limits
-        output = max(-100, min(100, output))    
-        
+        output = max(-100, min(100, output))
+        #print out the output
+        print({output})
+
         # Apply output to motors
         lefts.spin(FORWARD, output, PERCENT)
         rights.spin(FORWARD, output, PERCENT)
