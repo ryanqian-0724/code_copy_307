@@ -137,7 +137,7 @@ def elev_go_to(name):
 
 
 def elev_too_hot():
-    return elev_motors.temperature(CELSIUS) >= ELEV_TEMP_LIMIT_C
+    return elev_motors.temperature(TemperatureUnits.CELSIUS) >= ELEV_TEMP_LIMIT_C
 
 
 def elevator_task():
