@@ -11,8 +11,8 @@ motorRightUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
 motorRightDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
 
 # Define motor groups
-left_drive = MotorGroup(left_up_motor, left_down_motor)
-right_drive = MotorGroup(right_up_motor, right_down_motor)
+left_drive = MotorGroup(motorLeftUp, motorLeftDown)
+right_drive = MotorGroup(motorRightUp, motorRightDown)
 
 # Define controller
 controller = Controller()

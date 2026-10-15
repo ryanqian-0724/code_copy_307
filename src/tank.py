@@ -10,8 +10,8 @@ motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
 motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
 motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
 
-lefts = MotorGroup(motor1, motor2)
-rights = MotorGroup(motor3, motor4)
+lefts = MotorGroup(motorLeftUp, motorLeftDown)
+rights = MotorGroup(motorRightUp, motorRightDown)
 
 # Track current brake mode state manually
 current_brake_mode = COAST  # Default is COAST, can be changed to BRAKE or HOLD
