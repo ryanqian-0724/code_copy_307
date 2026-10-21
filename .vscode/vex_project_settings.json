@@ -9,10 +9,10 @@
 		"creationDate": "9/16/2026, 5:46:43 PM",
 		"platform": "V5",
 		"language": "python",
-		"slot": 8,
+		"slot": 4,
 		"sdkVersion": "V5_1_0_1_25",
 		"python": {
-			"main": "src/tank.py"
+			"main": "src/drive_pid.py"
 		}
 	}
 }

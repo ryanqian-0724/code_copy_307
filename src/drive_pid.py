@@ -28,25 +28,23 @@ Kp = 0.5  # Proportional gain
 Ki = 0.0  # Integral gain
 Kd = 1.0  # Derivative gain
 
-target = 1127.9
+drive_target_inches = 23.622 * 2
 
-error = target
-previous_error = error  # Store previous error for derivative calculation
-
-def pid_drive():
-    global target, Kp, Ki, Kd, error, previous_error
+def pid_drive(drive_target_inches):
+    global Kp, Ki, Kd, error, previous_error
 
     lefts.reset_position()
     rights.reset_position()
 
     current_position = get_position()  # Current position or speed
-    error = target - current_position  # Error calculation
+    drive_target_degrees = cal_meter_to_degree(drive_target_inches)
+    error = drive_target_degrees - current_position  # Error calculation
     previous_error = error  # Store previous error for derivative calculation
 
     while abs(error) > 1:  # Continue until the error is small enough
         
-        current_position = get_position()  # Current position or speed
-        error = target - current_position  # Error calculation
+        current_position = get_position()  # Current position
+        error = drive_target_degrees - current_position  # Error calculation
 
         # Add PID control logic here
         p = Kp * error  # Proportional term
@@ -78,4 +76,13 @@ def get_position():
 
     return (lefts.position(DEGREES) + rights.position(DEGREES)) / 2
 
-pid_drive()  # Start PID control function
+def cal_meter_to_degree(inches):
+    # Diameter of the wheel is 4 inches
+    diameter = 4
+    circumference = diameter * 3.14159
+    gear_ratio = 84/60
+    wheel_degree = (inches / circumference) * 360  # Calculate degrees based on distance
+    degree = wheel_degree / gear_ratio  # Adjust for gear ratio
+    return degree
+
+pid_drive(drive_target_inches)  # Start PID control function
