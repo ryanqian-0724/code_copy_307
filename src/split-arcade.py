@@ -65,10 +65,8 @@ def split_arcade():
         if abs(turn) < deadband:
             turn = 0
 
-        if abs(left_power) < deadband:
-            left_power = 0
-        if abs(right_power) < deadband:
-            right_power = 0
+        left_power = power + turn
+        right_power = power - turn
 
         lefts.spin(FORWARD, left_power, PERCENT)
         rights.spin(FORWARD, right_power, PERCENT)

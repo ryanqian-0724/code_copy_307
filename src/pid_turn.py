@@ -28,6 +28,7 @@ turn_Kp = 0.8
 turn_Ki = 0.0
 turn_Kd = 0.0
 
+i_threshold = 10  # Integral threshold to prevent windup
 turn_target = 180 #turn 90 degrees
 
 inertial = Inertial(Ports.PORT6) #which port the inertial sensor is plugged into
@@ -36,7 +37,7 @@ while inertial.is_calibrating():
     wait(50, MSEC)  # Wait for calibration to complete
 
 def pid_turn(turn_target):
-    global turn_Kp, turn_Ki, turn_Kd, turn_error, turn_previous_error
+    global turn_Kp, turn_Ki, turn_Kd, i_threshold, turn_error, turn_previous_error
 
     inertial.reset_rotation()  # reset the inertial sensor position to 0 (degrees)
 
@@ -53,7 +54,7 @@ def pid_turn(turn_target):
         p = turn_Kp * turn_error  # Proportional term
 
         integral = 0  # Initialize integral term
-        if (abs(turn_error) < 10):  # Only accumulate integral when error is small
+        if (abs(turn_error) < i_threshold):  # Only accumulate integral when error is small
             integral += turn_error  # Integral term
         else:
             integral = 0  # Reset integral term when error is large
