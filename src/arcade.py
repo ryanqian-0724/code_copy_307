@@ -5,10 +5,10 @@ from vex import *
 brain=Brain()
 
 # Define motors
-motorLeftUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
-motorRightDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
 
 # Define motor groups
 left_drive = MotorGroup(motorLeftUp, motorLeftDown)

@@ -3,7 +3,7 @@ from vex import *
 brain = Brain()
 controller = Controller(PRIMARY)
 
-claw = Motor(Ports.PORT13, GearSetting.RATIO_18_1, False)
+claw = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False)
 power = 100
 
 def claw_spin():

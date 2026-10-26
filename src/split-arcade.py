@@ -13,10 +13,10 @@ brain = Brain()
 controller = Controller()
 
 # Motors
-motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
-motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
 
 # Motor groups
 lefts = MotorGroup(motorLeftUp, motorLeftDown)

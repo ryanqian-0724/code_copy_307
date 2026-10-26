@@ -6,7 +6,7 @@ controller = Controller()
 
 left_crane = Motor(Ports.PORT19, GearSetting.RATIO_18_1, True)
 right_crane = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False)
-claw = Motor(Ports.PORT13, GearSetting.RATIO_18_1, False)
+claw = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False)
 power = 100
 
 def get_position():

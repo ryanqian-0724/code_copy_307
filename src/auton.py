@@ -3,10 +3,10 @@ from vex import *
 brain = Brain()
 controller = Controller(PRIMARY)
 
-motorLeftUp = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, False)
-motorRightDown = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
 
 rights = MotorGroup(motorRightUp, motorRightDown)
 lefts = MotorGroup(motorLeftUp, motorLeftDown)
@@ -78,8 +78,6 @@ def cal_meter_to_degree(inches):
 turn_Kp = 0.8
 turn_Ki = 0.1
 turn_Kd = 0.0
-
-turn_target = 180 #turn 90 degrees
 
 inertial = Inertial(Ports.PORT6) #which port the inertial sensor is plugged into
 inertial.calibrate() #calibrate the inertial sensor
