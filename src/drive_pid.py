@@ -28,7 +28,7 @@ Kp = 0.5  # Proportional gain
 Ki = 0.0  # Integral gain
 Kd = 1.0  # Derivative gain
 
-drive_target_inches = 23.622 * 2
+drive_target_inches = 23.622 * 2 # temporary for testing
 
 def pid_drive(drive_target_inches):
     global Kp, Ki, Kd, error, previous_error
@@ -68,12 +68,7 @@ def pid_drive(drive_target_inches):
     rights.stop(BRAKE)
 
 def get_position():
-    # Placeholder function to get the current position or speed
-    # Replace this with actual code to read from sensors or encoders
-    # calculation with how many degrees a motor should spin for 1m
-    # 4 inches = 0.1016 meters so circumference = 0.1016 * 3.14159 = 0.319185344 meters
-    # so we need 1127.9 degrees
-
+    # Get the average position of the left and right motor groups
     return (lefts.position(DEGREES) + rights.position(DEGREES)) / 2
 
 def cal_meter_to_degree(inches):

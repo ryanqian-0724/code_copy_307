@@ -18,9 +18,10 @@ current_brake_mode = COAST  # Default is COAST, can be changed to BRAKE or HOLD
 lefts.set_stopping(current_brake_mode)
 rights.set_stopping(current_brake_mode)
 
-buttonLeft_was_pressed = False
-deadband = 0                        #joystick deadband to prevent drift when joysticks are near center position 
+deadband = 0  #joystick deadband to prevent drift when joysticks are near center position 
 
+#use buttonLeft_was_pressed to prevent multiple brake mode changes from a single button press
+buttonLeft_was_pressed = False  
 def changebrake():
     global current_brake_mode     #Defualt is COAST, can be changed to BRAKE or HOLD
     global buttonLeft_was_pressed
