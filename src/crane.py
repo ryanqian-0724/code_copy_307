@@ -4,10 +4,11 @@ brain = Brain()
 controller = Controller()
 #defining motor groups
 
-left_crane = Motor(Ports.PORT19, GearSetting.RATIO_18_1, True)
-right_crane = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False)
+left_crane = Motor(Ports.PORT12, GearSetting.RATIO_18_1, True)
+right_crane = Motor(Ports.PORT2, GearSetting.RATIO_18_1, True)
+toggle_crane = Motor(Ports.PORT5, GearSetting.RATIO_18_1, False)
 claw = Motor(Ports.PORT12, GearSetting.RATIO_18_1, False)
-power = 100
+power = 75
 
 def get_position():
     return (left_crane.position(DEGREES) + right_crane.position(DEGREES)) / 2
@@ -21,6 +22,9 @@ def crane_controll():
         elif controller.buttonR2.pressing():
             left_crane.spin(REVERSE, power , PERCENT)
             right_crane.spin(REVERSE, power, PERCENT)
+        elif controller.buttonX.pressing():
+            toggle_crane.spin(FORWARD, power, PERCENT)
+        
         else:
             left_crane.stop(HOLD)
             right_crane.stop(HOLD)
