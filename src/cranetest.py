@@ -22,12 +22,12 @@ def crane_controll():
         elif controller.buttonR2.pressing():
             left_crane.spin(REVERSE, power , PERCENT)
             right_crane.spin(REVERSE, power, PERCENT)
-        if controller.buttonX.pressing():
+        elif controller.buttonX.pressing():
             toggle_crane.spin(FORWARD, power, PERCENT)
-        if controller.buttonY.pressing():
+        elif controller.buttonY.pressing():
             toggle_crane.spin(REVERSE, power, PERCENT)
 
-        if controller.buttonL1.pressing():
+        elif controller.buttonL1.pressing():
             claw.spin(FORWARD, power, PERCENT)
         elif controller.buttonL2.pressing():
             claw.spin(REVERSE, power, PERCENT)
