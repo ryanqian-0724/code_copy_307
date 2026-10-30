@@ -65,7 +65,7 @@ TOGGLE_SPEED = 75
 # ---- Claw / intake -----------------------------------------------------------------------
 CLAW_PORT = Ports.PORT13
 CLAW_REVERSED = False
-CLAW_DRIVER_SPEED = 50
+CLAW_DRIVER_SPEED = 75
 CLAW_CLOSE_DIRECTION = FORWARD           # from auton.py
 CLAW_OPEN_DIRECTION = REVERSE
 CLAW_AUTON_SPEED = 50
