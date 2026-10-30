@@ -59,7 +59,7 @@ CRANE_MAX_DEG = None                     # crane was at program start. None = of
 # ---- Toggle arm ---------------------------------------------------------------------
 TOGGLE_PORT = Ports.PORT5
 TOGGLE_REVERSED = False
-TOGGLE_SPEED = 75
+TOGGLE_SPEED = 100
 
 
 # ---- Claw / intake -----------------------------------------------------------------------
@@ -458,8 +458,8 @@ def autonomous():
 
 
 def user_control():
-    left_side.set_stopping(COAST)
-    right_side.set_stopping(COAST)
+    left_side.set_stopping(BRAKE)
+    right_side.set_stopping(BRAKE)
     brake_modes = (COAST, BRAKE, HOLD)
     brake_index = 0
     left_was_pressed = False

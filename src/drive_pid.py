@@ -14,10 +14,10 @@ from vex import *
 brain = Brain()
 
 # Define motors
-motorLeftUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
-motorRightDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
 
 # Define motor groups
 rights = MotorGroup(motorRightUp, motorRightDown)
@@ -80,4 +80,4 @@ def cal_meter_to_degree(inches):
     degree = wheel_degree / gear_ratio  # Adjust for gear ratio
     return degree
 
-pid_drive(drive_target_inches)  # Start PID control function
+pid_drive(12)  # Start PID control function

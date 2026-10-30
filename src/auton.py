@@ -3,10 +3,14 @@ from vex import *
 brain = Brain()
 controller = Controller(PRIMARY)
 
-motorLeftUp = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
-motorLeftDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, True)
-motorRightUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, False)
-motorRightDown = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorLeftUp = Motor(Ports.PORT1, GearSetting.RATIO_18_1, True)
+motorLeftDown = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
+motorRightUp = Motor(Ports.PORT10, GearSetting.RATIO_18_1, False)
+motorRightDown = Motor(Ports.PORT20, GearSetting.RATIO_18_1, False)
+
+toggle = Motor(Ports.PORT5, GearSetting.RATIO_18_1, False)
+
+claw = Motor(Ports.PORT13, GearSetting.RATIO_18_1, False)
 
 rights = MotorGroup(motorRightUp, motorRightDown)
 lefts = MotorGroup(motorLeftUp, motorLeftDown)
@@ -16,7 +20,7 @@ PIN = 1
 
 Kp = 0.5  # Proportional gain
 Ki = 0.0  # Integral gain
-Kd = 1.0  # Derivative gain
+Kd = 0.0  # Derivative gain
 
 drive_target_inches = 23.622 * 2
 
@@ -75,7 +79,7 @@ def cal_meter_to_degree(inches):
     degree = wheel_degree / gear_ratio  # Adjust for gear ratio
     return degree
 
-turn_Kp = 0.8
+turn_Kp = 0.4
 turn_Ki = 0.1
 turn_Kd = 0.0
 
@@ -156,15 +160,23 @@ QUAD1_PATH = [
     [600, 1200, GOAL],    # back to blue goal
 ]
 
-def auton_right():
-    # Start (0, 1618) -> blue goal (600, 1200)
+def auton():
+    pid_drive(0.9)
+    claw.set_position(0, DEGREES)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    pid_drive(10)
+    wait(100, MSEC)
+
+    pid_turn(-89.5)
+    wait(100, MSEC)
+    pid_drive(17.3)
+    wait(100, MSEC)
+    wait(100, MSEC)
+    claw.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    
 
 
-    pid_drive(15)
-
-    pid_turn(-55.1)
-    pid_drive(28.8)
- 
+    ''' /*
     # Goal (600, 1200) -> cone 1 (1200, 1200)
     pid_turn(-34.9)
     pid_drive(23.6)
@@ -194,50 +206,11 @@ def auton_right():
     pid_turn(180)
     pid_drive(21.5)
     #drop()
-
-def auton_left():
-    # Mirror image of auton_right: same distances, every turn flipped
-    # Start (0, 1618) -> goal (-600, 1200)
-
-    pid_drive(15)
-    
-    pid_turn(55.1)
-    pid_drive(28.8)
- 
-    # Goal (-600, 1200) -> cone 1 (-1200, 1200)
-    pid_turn(34.9)
-    pid_drive(23.6)
-    #pick_up()
- 
-    # Cone 1 -> back to goal
-    pid_turn(-180)
-    pid_drive(23.6)
-    #drop()
- 
-    # Goal -> cone 2 (-600, 600)
-    pid_turn(90)
-    pid_drive(23.6)
-    #pick_up()
- 
-    # Cone 2 -> back to goal
-    pid_turn(-180)
-    pid_drive(23.6)
-    #drop()
- 
-    # Goal -> wall pin (-600, 1745)
-    pid_drive(21.5)
-    #pick_up()
- 
-    # Wall pin -> back to goal
-    pid_turn(-180)
-    pid_drive(21.5)
-    #drop()
+    */'
+    '''
 
 def autonomous():
-    if SIDE == "RIGHT":
-        auton_right()
-    else:
-        auton_left()
+    auton()
  
     lefts.stop(BRAKE)
     rights.stop(BRAKE)
