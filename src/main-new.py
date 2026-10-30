@@ -35,7 +35,7 @@ AUTON_DEFAULT = "NONE"
 # ---- Drivetrain ---------------------------------------------------------------
 # Ports/reverse flags agree in tank.py, arcade.py, split-arcade.py, drive_pid.py,
 # pid_turn.py and auton.py. emergencytest.py has a DIFFERENT map - see guide.
-DRIVE_MODE = "tank"                      # "tank" or "split_arcade"
+DRIVE_MODE = "split_arcade"                      # "tank" or "split_arcade"
 DRIVE_LEFT_PORTS = (Ports.PORT11, Ports.PORT20)
 DRIVE_RIGHT_PORTS = (Ports.PORT1, Ports.PORT10)
 DRIVE_LEFT_REVERSED = True
@@ -48,7 +48,7 @@ DRIVE_GEAR_RATIO = 84 / 60               # from drive_pid.py - MEASURE (guide 6.
 
 # ---- Crane (two motors lift together) --------------------------------------------
 CRANE_LEFT_PORT = Ports.PORT12
-CRANE_RIGHT_PORT = Ports.PORT2
+CRANE_RIGHT_PORT = Ports.PORT19
 CRANE_LEFT_REVERSED = True               # crane.py: True / False
 CRANE_RIGHT_REVERSED = False             # cranetest.py has True here - VERIFY
 CRANE_UP_SPEED = 75                      # crane.py
@@ -59,7 +59,8 @@ CRANE_MAX_DEG = None                     # crane was at program start. None = of
 # ---- Toggle arm ---------------------------------------------------------------------
 TOGGLE_PORT = Ports.PORT5
 TOGGLE_REVERSED = False
-TOGGLE_SPEED = 50
+TOGGLE_SPEED = 75
+
 
 # ---- Claw / intake -----------------------------------------------------------------------
 CLAW_PORT = Ports.PORT13
@@ -116,6 +117,7 @@ crane_right = Motor(CRANE_RIGHT_PORT, GearSetting.RATIO_18_1, CRANE_RIGHT_REVERS
 crane = MotorGroup(crane_left, crane_right)
 
 toggle = Motor(TOGGLE_PORT, GearSetting.RATIO_18_1, TOGGLE_REVERSED)
+toggle.set_position(0, DEGREES)
 claw = Motor(CLAW_PORT, GearSetting.RATIO_18_1, CLAW_REVERSED)
 
 inertial = Inertial(INERTIAL_PORT)
@@ -496,17 +498,17 @@ def user_control():
             crane.stop(HOLD)
 
         # ---- toggle arm ----
-        if controller.buttonX.pressing():
+        if controller.buttonA.pressing():
             toggle.spin(FORWARD, TOGGLE_SPEED, PERCENT)
-        elif controller.buttonY.pressing():
+        elif controller.buttonB.pressing():
             toggle.spin(REVERSE, TOGGLE_SPEED, PERCENT)
         else:
             toggle.stop(HOLD)
 
         # ---- claw ----
-        if controller.buttonL1.pressing():
+        if controller.buttonL2.pressing():
             claw.spin(CLAW_CLOSE_DIRECTION, CLAW_DRIVER_SPEED, PERCENT)
-        elif controller.buttonL2.pressing():
+        elif controller.buttonL1.pressing():
             claw.spin(CLAW_OPEN_DIRECTION, CLAW_DRIVER_SPEED, PERCENT)
         else:
             claw.stop(HOLD)
