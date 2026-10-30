@@ -36,8 +36,8 @@ AUTON_DEFAULT = "NONE"
 # Ports/reverse flags agree in tank.py, arcade.py, split-arcade.py, drive_pid.py,
 # pid_turn.py and auton.py. emergencytest.py has a DIFFERENT map - see guide.
 DRIVE_MODE = "split_arcade"                      # "tank" or "split_arcade"
-DRIVE_LEFT_PORTS = (Ports.PORT11, Ports.PORT20)
-DRIVE_RIGHT_PORTS = (Ports.PORT1, Ports.PORT10)
+DRIVE_LEFT_PORTS = (Ports.PORT1, Ports.PORT11)
+DRIVE_RIGHT_PORTS = (Ports.PORT10, Ports.PORT20)
 DRIVE_LEFT_REVERSED = True
 DRIVE_RIGHT_REVERSED = False
 DRIVE_DEADBAND = 15                      # percent; stops joystick drift
