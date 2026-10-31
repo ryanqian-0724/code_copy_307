@@ -363,13 +363,22 @@ def auton_left_drop():
 
 
 def auton_left_middle():
-    """Left start, after the drop: back away and drive to the middle."""
-    wait(1500, MSEC)                                       # let the cone settle
-    pid_drive(-20)                                         # back away from the goal
+    pid_drive(0.85)
+    claw.set_position(0, DEGREES)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    pid_drive(12)
     wait(100, MSEC)
-    pid_turn(90)                                           # turn right, back to the start heading
+    pid_turn(-90)
     wait(500, MSEC)
-    pid_drive(35)                                          # drive to the middle
+    pid_drive(20)
+    wait(1500, MSEC)
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
+    wait(1500, MSEC)
+    pid_drive(-20)
+    wait(100, MSEC)
+    pid_turn(90)
+    wait(500, MSEC)
+    pid_drive(35)                                         # drive to the middle
 
 
 def auton_right_drop():
@@ -390,13 +399,25 @@ def auton_right_drop():
 
 
 def auton_right_middle():
-    """Right start, after the drop: back away and drive to the middle."""
-    wait(1500, MSEC)                                       # let the cone settle
-    pid_drive(-20)                                         # back away from the goal
+    pid_drive(0.85)
+    claw.set_position(0, DEGREES)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    pid_drive(2)
+    pid_drive(-2)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    pid_drive(16)
     wait(100, MSEC)
-    pid_turn(90)                                           # second 90 deg turn (see guide)
+    pid_turn(90)
     wait(500, MSEC)
-    pid_drive(35)                                          # drive to the middle
+    pid_drive(20)
+    wait(1500, MSEC)
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
+    wait(1500, MSEC)
+    pid_drive(-20)
+    wait(100, MSEC)
+    pid_turn(-90)
+    wait(500, MSEC)
+    pid_drive(35)                                        # drive to the middle
 
 # ============================================================================ #
 #  COMPETITION CALLBACKS
@@ -469,12 +490,10 @@ def autonomous():
         if name == "LEFT_DROP":
             auton_left_drop()
         elif name == "LEFT_DROP_MID":
-            auton_left_drop()
             auton_left_middle()
         elif name == "RIGHT_DROP":
             auton_right_drop()
         elif name == "RIGHT_DROP_MID":
-            auton_right_drop()
             auton_right_middle()
     finally:
         stop_all()                       # always stop, even if something went wrong
