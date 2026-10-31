@@ -157,7 +157,7 @@ def auton():
     pid_drive(2)
     pid_drive(-2)
     toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(12)
+    pid_drive(16)
     wait(100, MSEC)
     pid_turn(90)
     wait(500, MSEC)
@@ -167,7 +167,7 @@ def auton():
     wait(1500, MSEC)
     pid_drive(-20)
     wait(100, MSEC)
-    pid_turn(90)
+    pid_turn(-90)
     wait(500, MSEC)
     pid_drive(35)
 
