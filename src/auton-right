@@ -148,7 +148,7 @@ CLAW_POWER = 50
 CLAW_TIME = 400   
 
 #coordinates
-SIDE = "LEFT"
+SIDE = "RIGHT"
 
 def auton():
     pid_drive(0.85)
@@ -172,39 +172,6 @@ def auton():
     pid_drive(35)
 
 
-
-    ''' /*
-    # Goal (600, 1200) -> cone 1 (1200, 1200)
-    pid_turn(-34.9)
-    pid_drive(23.6)
-    #pick_up()
- 
-    # Cone 1 -> back to goal
-    pid_turn(180)
-    pid_drive(23.6)
-    #drop()
- 
-    # Goal -> cone 2 (600, 600)
-    pid_turn(-90)
-    pid_drive(23.6)
-    #pick_up()
- 
-    # Cone 2 -> back to goal
-    pid_turn(180)
-    pid_drive(23.6)
-    #drop()
- 
-    # Goal -> wall pin (600, 1745)
-    # (no turn: after the last move the robot already faces the wall)
-    pid_drive(21.5)
-    #pick_up()
- 
-    # Wall pin -> back to goal
-    pid_turn(180)
-    pid_drive(21.5)
-    #drop()
-    */'
-    '''
 
 def autonomous():
     auton()
