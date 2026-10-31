@@ -30,7 +30,7 @@ from vex import *
 #   "LEFT_FULL"  7-step route from auton.py, mirrored side   (UNTESTED)
 #   "RIGHT_FULL" 7-step route from auton.py                  (UNTESTED)
 AUTON_ROUTINES = ("NONE", "SHORT", "LEFT_FULL", "RIGHT_FULL")
-AUTON_DEFAULT = "NONE"
+AUTON_DEFAULT =  "LEFT_FULL"  # change this to the routine you want to run by default
 
 # ---- Drivetrain ---------------------------------------------------------------
 # Ports/reverse flags agree in tank.py, arcade.py, split-arcade.py, drive_pid.py,
@@ -432,29 +432,24 @@ def pre_auton():
         print("CONFIG PROBLEM: " + problem)
 
 
-def autonomous():
-    name = AUTON_ROUTINES[selected_index]
-    print("AUTON start: " + name)
-    left_side.set_stopping(BRAKE)
-    right_side.set_stopping(BRAKE)
-    success = True
-    try:
-        if name == "SHORT":
-            success = auton_short()
-        elif name == "RIGHT_FULL":
-            success = auton_full(1)
-        elif name == "LEFT_FULL":
-            success = auton_full(-1)
-        # "NONE": do nothing
-    finally:
-        stop_all()
+def auton():
+    pid_drive(0.85)
+    claw.set_position(0, DEGREES)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
+    pid_drive(12)
+    wait(100, MSEC)
 
-    if success:
-        print("AUTON end: success")
-    else:
-        print("AUTON ABORTED: movement failed")
-        brain.screen.set_cursor(5, 1)
-        brain.screen.print("AUTON ABORTED - check log")
+    pid_turn(-90)
+    wait(500, MSEC)
+    pid_drive(20)
+    wait(1500, MSEC)
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
+    wait(1500, MSEC)
+    pid_drive(-20)
+    wait(100, MSEC)
+    pid_turn(90)
+    wait(500, MSEC)
+    pid_drive(35)
 
 
 def user_control():
@@ -472,8 +467,8 @@ def user_control():
         if DRIVE_MODE == "split_arcade":
             power = apply_deadband(controller.axis3.position())
             turn = apply_deadband(controller.axis1.position())
-            left_power = clamp(power + turn, -100, 100)
-            right_power = clamp(power - turn, -100, 100)
+            left_power = clamp(power + turn, -75, 75)
+            right_power = clamp(power - turn, -75, 75)
         else:
             left_power = apply_deadband(controller.axis3.position())
             right_power = apply_deadband(controller.axis2.position())
@@ -506,9 +501,9 @@ def user_control():
             toggle.stop(HOLD)
 
         # ---- claw ----
-        if controller.buttonL2.pressing():
+        if controller.buttonL1.pressing():
             claw.spin(CLAW_CLOSE_DIRECTION, CLAW_DRIVER_SPEED, PERCENT)
-        elif controller.buttonL1.pressing():
+        elif controller.buttonL2.pressing():
             claw.spin(CLAW_OPEN_DIRECTION, CLAW_DRIVER_SPEED, PERCENT)
         else:
             claw.stop(HOLD)
@@ -530,5 +525,6 @@ def user_control():
 #  START
 # ============================================================================ #
 
-competition = Competition(user_control, autonomous)
+competition = Competition(user_control, auton)
+auton()
 pre_auton()
