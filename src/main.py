@@ -21,6 +21,7 @@
 #     R1 / R2               crane up / down                                    #
 #     A / B                 toggle arm forward / reverse                       #
 #     L1 / L2               claw close / open                                  #
+#     Right button          TEST_MODE only: run the selected autonomous preset #
 #                                                                              #
 #   AUTONOMOUS PRESETS  (pick with Up / Down BEFORE the match)                 #
 #     NONE            do nothing                                               #
@@ -31,6 +32,11 @@
 #                                                                              #
 #   The selected preset is shown on the controller and the brain screen.       #
 #   Up / Down work any time the robot is on, including while it is disabled.   #
+#                                                                              #
+#   TESTING AUTONOMOUS WITHOUT FIELD CONTROL                                   #
+#     Set TEST_MODE = True in the config, run the program, choose a preset     #
+#     with Up / Down and press the Right button. The preset runs, then you     #
+#     get driver control back. SET TEST_MODE = False BEFORE COMPETITION.       #
 #                                                                              #
 # ---------------------------------------------------------------------------- #
 
@@ -54,6 +60,14 @@ AUTON_ROUTINES = (
 # The preset that is already selected when the program starts. If nobody
 # presses Up / Down, this is the one that runs. It must match a name above.
 AUTON_DEFAULT = "NONE"
+
+# ---- Test mode ------------------------------------------------------------------
+# True  = the Right button runs the selected autonomous preset during driver
+#         control, so you can test without a competition switch.
+# False = the Right button does nothing. USE FALSE AT COMPETITION, otherwise a
+#         stray press during the driver period could start autonomous.
+# While it is True, the screens show a "TEST MODE ON" reminder at start-up.
+TEST_MODE = True
 
 # ---- Drivetrain ---------------------------------------------------------------
 DRIVE_MODE = "split_arcade"              # "tank" or "split_arcade"
@@ -101,6 +115,9 @@ INERTIAL_PORT = Ports.PORT6              # measures turning; needed for every tu
 INERTIAL_CALIBRATE_TIMEOUT_MS = 5000     # give up waiting after this long
 
 # ---- Autonomous driving / turning (PID) ------------------------------------------------------
+# PID = the robot slows down smoothly as it approaches its target instead of
+# overshooting. Kp is how hard it pushes per unit of error; Kd damps the motion.
+# These values come from auton-left.py / auton-right.py.
 DRIVE_KP = 0.4
 DRIVE_KD = 0.0
 DRIVE_MAX_SPEED = 50                     # percent: top speed while driving in auton
@@ -128,7 +145,7 @@ POWER_LIMIT_W = 88                       # game rule: total motor power must be 
                                          # (so at most 8 motors)
 
 # ============================================================================ #
-#  DEVICES 
+#  DEVICES - the physical parts, created from the config above
 # ============================================================================ #
 
 brain = Brain()
@@ -337,14 +354,16 @@ def pid_turn(degrees):
 # ============================================================================ #
 #  AUTONOMOUS ROUTINES
 #
-#  Each start position has two building blocks:
-#    *_drop    flip the toggle, drive to the goal and drop the cone
-#    *_middle  back away from the goal and drive to the middle of the field
-#  The "_DROP" presets run only the first block; the "_DROP_MID" presets run
-#  both, one after the other.
+#  Every preset is a complete, stand-alone routine - autonomous() runs exactly
+#  ONE of them:
+#    *_drop     flip the toggle, drive to the goal, drop the cone, stop
+#    *_middle   the same drop steps, then back away and drive to the middle
+#
+#  Because they are independent, the drop steps are repeated inside each
+#  *_middle routine. If you change a drop, change it in BOTH places.
 #
 #  Distances are in inches, turns in degrees. The match gives 15 seconds in
-#  total, so time the finished preset on the real robot.
+#  total, so time every preset on the real robot.
 # ============================================================================ #
 
 
@@ -363,22 +382,26 @@ def auton_left_drop():
 
 
 def auton_left_middle():
-    pid_drive(0.85)
-    claw.set_position(0, DEGREES)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(12)
-    wait(100, MSEC)
-    pid_turn(-90)
+    """Left start: flip the toggle, drop the cone, then drive to the middle."""
+    # ---- drop (same steps as auton_left_drop) ----
+    pid_drive(0.85)                                        # small step off the wall
+    claw.set_position(0, DEGREES)                          # reset the claw's position counter
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    pid_drive(12)                                          # drive toward the goal
+    wait(100, MSEC)                                        # short pause so the robot is still
+    pid_turn(-90)                                          # turn left to face the goal
     wait(500, MSEC)
-    pid_drive(20)
-    wait(1500, MSEC)
-    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
-    wait(1500, MSEC)
-    pid_drive(-20)
+    pid_drive(20)                                          # approach the goal
+    wait(1500, MSEC)                                       # pause so the robot is still
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
+
+    # ---- middle ----
+    wait(1500, MSEC)                                       # let the cone settle
+    pid_drive(-20)                                         # back away from the goal
     wait(100, MSEC)
-    pid_turn(90)
+    pid_turn(90)                                           # turn right, back to the start heading
     wait(500, MSEC)
-    pid_drive(35)                                         # drive to the middle
+    pid_drive(35)                                          # drive to the middle
 
 
 def auton_right_drop():
@@ -399,25 +422,29 @@ def auton_right_drop():
 
 
 def auton_right_middle():
-    pid_drive(0.85)
-    claw.set_position(0, DEGREES)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(2)
-    pid_drive(-2)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(16)
-    wait(100, MSEC)
-    pid_turn(90)
+    """Right start: flip the toggle twice, drop the cone, then drive to the middle."""
+    # ---- drop (same steps as auton_right_drop) ----
+    pid_drive(0.85)                                        # small step off the wall
+    claw.set_position(0, DEGREES)                          # reset the claw's position counter
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    pid_drive(2)                                           # small forward/back nudge
+    pid_drive(-2)                                          #   between the two flips
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle again
+    pid_drive(16)                                          # CHECK: auton_right_drop uses 12 here
+    wait(100, MSEC)                                        # short pause so the robot is still
+    pid_turn(90)                                           # turn right to face the goal
     wait(500, MSEC)
-    pid_drive(20)
-    wait(1500, MSEC)
-    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
-    wait(1500, MSEC)
-    pid_drive(-20)
+    pid_drive(20)                                          # approach the goal
+    wait(1500, MSEC)                                       # pause so the robot is still
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
+
+    # ---- middle ----
+    wait(1500, MSEC)                                       # let the cone settle
+    pid_drive(-20)                                         # back away from the goal
     wait(100, MSEC)
-    pid_turn(-90)
+    pid_turn(-90)                                          # turn left, back to the start heading
     wait(500, MSEC)
-    pid_drive(35)                                        # drive to the middle
+    pid_drive(35)                                          # drive to the middle
 
 # ============================================================================ #
 #  COMPETITION CALLBACKS
@@ -461,6 +488,12 @@ def pre_auton():
         brain.screen.print("INERTIAL FAILED - auton disabled")
     brain.screen.set_cursor(3, 1)
     brain.screen.print("Battery: " + str(brain.battery.capacity()) + "%")
+    if TEST_MODE:
+        # Loud reminder so TEST_MODE can never be left on by accident.
+        brain.screen.set_cursor(5, 1)
+        brain.screen.print("TEST MODE ON - set False for comp")
+        controller.screen.set_cursor(3, 1)
+        controller.screen.print("TEST MODE ON")
     problem = check_wiring()
     if problem is not None:
         brain.screen.set_cursor(4, 1)
@@ -507,6 +540,7 @@ def user_control():
     brake_modes = (COAST, BRAKE, HOLD)
     brake_index = 1                      # starts on BRAKE, matching the line above
     left_was_pressed = False             # lets one button press change the mode only once
+    right_was_pressed = False            # same idea for the TEST_MODE button
     cycles = 0                           # counts loops, for the once-a-second check
 
     # ONE loop handles everything. Do not start extra Threads here: they would
@@ -557,6 +591,17 @@ def user_control():
         else:
             claw.stop(HOLD)
 
+        # ---- TEST_MODE only: Right button runs the selected autonomous preset ----
+        # One press = one run. The robot cannot be driven until the routine
+        # finishes (every move has a timeout, so it always ends).
+        test_pressed = controller.buttonRight.pressing()
+        if TEST_MODE and test_pressed and not right_was_pressed:
+            autonomous()
+            # autonomous() left the drive in BRAKE; put back the driver's choice.
+            left_side.set_stopping(brake_modes[brake_index])
+            right_side.set_stopping(brake_modes[brake_index])
+        right_was_pressed = test_pressed
+
         # ---- once a second: warn about hot motors ----
         cycles += 1
         if cycles >= 1000 // LOOP_MS:
@@ -571,7 +616,7 @@ def user_control():
         wait(LOOP_MS, MSEC)
 
 # ============================================================================ #
-#  START 
+#  START - these two lines must stay at the very bottom of the file
 # ============================================================================ #
 
 competition = Competition(user_control, autonomous)   # hook up to the field controller
