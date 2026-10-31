@@ -59,7 +59,7 @@ AUTON_ROUTINES = (
 )
 # The preset that is already selected when the program starts. If nobody
 # presses Up / Down, this is the one that runs. It must match a name above.
-AUTON_DEFAULT = "NONE"
+AUTON_DEFAULT = "RIGHT_DROP"
 
 # ---- Test mode ------------------------------------------------------------------
 # True  = the Right button runs the selected autonomous preset during driver
@@ -67,7 +67,7 @@ AUTON_DEFAULT = "NONE"
 # False = the Right button does nothing. USE FALSE AT COMPETITION, otherwise a
 #         stray press during the driver period could start autonomous.
 # While it is True, the screens show a "TEST MODE ON" reminder at start-up.
-TEST_MODE = True
+TEST_MODE = False
 
 # ---- Drivetrain ---------------------------------------------------------------
 DRIVE_MODE = "split_arcade"              # "tank" or "split_arcade"
