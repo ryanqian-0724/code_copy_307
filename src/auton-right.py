@@ -79,8 +79,8 @@ def cal_meter_to_degree(inches):
     degree = wheel_degree / gear_ratio  # Adjust for gear ratio
     return degree
 
-turn_Kp = 0.4
-turn_Ki = 0.1
+turn_Kp = 0.8
+turn_Ki = 0.0
 turn_Kd = 0.0
 
 inertial = Inertial(Ports.PORT6) #which port the inertial sensor is plugged into

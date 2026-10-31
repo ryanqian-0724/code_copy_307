@@ -386,7 +386,10 @@ def auton_left_middle():
     # ---- drop (same steps as auton_left_drop) ----
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT) 
+    pid_drive(2)
+    pid_drive(-2)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)  # flip the toggle (one full turn)
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(-90)                                          # turn left to face the goal
