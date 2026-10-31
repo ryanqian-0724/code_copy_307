@@ -18,7 +18,7 @@ lefts = MotorGroup(motorLeftUp, motorLeftDown)
 GOAL = 0
 PIN = 1
 
-Kp = 0.5  # Proportional gain
+Kp = 0.4  # Proportional gain
 Ki = 0.0  # Integral gain
 Kd = 0.0  # Derivative gain
 
@@ -47,7 +47,7 @@ def pid_drive(drive_target_inches):
         output = p + d  # Total output
         
         # Clamp output to motor limits
-        output = max(-100, min(100, output))
+        output = max(-50, min(50, output))
         #print out the output
         print({output})
 
@@ -118,7 +118,7 @@ def pid_turn(turn_target):
         output = p + i + d  # Total output
         
         # Clamp output to motor limits
-        output = max(-100, min(100, output))
+        output = max(-50, min(50, output))
 
         # Apply output to motors
         lefts.spin(FORWARD, output, PERCENT)
@@ -150,30 +150,25 @@ CLAW_TIME = 400
 #coordinates
 SIDE = "LEFT"
 
-QUAD1_PATH = [
-    [600, 1200, GOAL],    # Blue goal (the "Blue base")
-    [1200, 1200, PIN],    # Cone 1
-    [600, 1200, GOAL],    # back to blue goal
-    [600, 600, PIN],      # Cone 2
-    [600, 1200, GOAL],    # back to blue goal
-    [600, 1745, PIN],     # Pin against the top wall (point 8 on the map)
-    [600, 1200, GOAL],    # back to blue goal
-]
-
 def auton():
-    pid_drive(0.9)
+    pid_drive(0.85)
     claw.set_position(0, DEGREES)
     toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(10)
+    pid_drive(12)
     wait(100, MSEC)
 
-    pid_turn(-89.5)
+    pid_turn(-90)
+    wait(500, MSEC)
+    pid_drive(20)
+    wait(1500, MSEC)
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
+    wait(1500, MSEC)
+    pid_drive(-20)
     wait(100, MSEC)
-    pid_drive(17.3)
-    wait(100, MSEC)
-    wait(100, MSEC)
-    claw.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    
+    pid_turn(90)
+    wait(500, MSEC)
+    pid_drive(35)
+
 
 
     ''' /*
