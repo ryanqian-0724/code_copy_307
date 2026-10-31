@@ -59,7 +59,7 @@ AUTON_ROUTINES = (
 )
 # The preset that is already selected when the program starts. If nobody
 # presses Up / Down, this is the one that runs. It must match a name above.
-AUTON_DEFAULT = "NONE"
+AUTON_DEFAULT = "RIGHT_DROP"
 
 # ---- Test mode ------------------------------------------------------------------
 # True  = the Right button runs the selected autonomous preset during driver
@@ -67,7 +67,7 @@ AUTON_DEFAULT = "NONE"
 # False = the Right button does nothing. USE FALSE AT COMPETITION, otherwise a
 #         stray press during the driver period could start autonomous.
 # While it is True, the screens show a "TEST MODE ON" reminder at start-up.
-TEST_MODE = True
+TEST_MODE = False
 
 # ---- Drivetrain ---------------------------------------------------------------
 DRIVE_MODE = "split_arcade"              # "tank" or "split_arcade"
@@ -137,15 +137,6 @@ TURN_TIMEOUT_MS_PER_DEG = 8              #   BASE + (degrees * PER_DEG) ms
 PID_LOOP_MS = 20                         # PID checks the sensors this often
 SETTLE_CYCLES = 5                        # must stay "close enough" this many checks in a
                                          # row (5 x 20 ms) before a move counts as done
-
-# ---- Autonomous mechanism timeouts -------------------------------------------------------------
-# If the toggle arm or claw gets stuck during autonomous, the routine gives up on
-# that move after this long and carries on with the next step. A normal move takes
-# well under 1 s, so these only matter when something jams. Each stuck move costs
-# this much of the 15 s, so lower them if your routine is tight on time.
-TOGGLE_TIMEOUT_MS = 1500
-CLAW_TIMEOUT_MS = 1500
-SPIN_DONE_TOLERANCE_DEG = 5              # a move counts as finished within this many degrees
 
 # ---- Protection --------------------------------------------------------------------------------------
 MOTOR_TEMP_WARN_C = 55                   # show a warning on the controller above this
@@ -361,55 +352,6 @@ def pid_turn(degrees):
     right_side.stop(BRAKE)
 
 # ============================================================================ #
-#  AUTONOMOUS MECHANISM MOVES - toggle and claw, with a timeout
-#
-#  A plain motor.spin_for(...) waits until the move is finished, so a jammed
-#  mechanism would freeze the whole routine. These helpers start the move, watch
-#  the motor, and give up after the timeout so the next step still runs.
-# ============================================================================ #
-
-
-def spin_motor_for(motor, direction, degrees, speed, timeout_ms, label):
-    """Turn `motor` by `degrees` (like spin_for) but never wait longer than
-    `timeout_ms`. Returns True if the move finished, False if it timed out."""
-    start = motor.position(DEGREES)
-    motor.spin_for(direction, degrees, DEGREES, speed, PERCENT, False)   # False = don't wait
-    elapsed = 0
-    while elapsed < timeout_ms:
-        moved = abs(motor.position(DEGREES) - start)
-        if moved >= degrees - SPIN_DONE_TOLERANCE_DEG:
-            return True                                    # finished normally
-        wait(10, MSEC)
-        elapsed += 10
-    motor.stop(COAST)                    # stuck: cancel the move and release the motor
-    print(label + " TIMED OUT - moving on")
-    return False
-
-
-def flip_toggle():
-    """Try one full toggle turn; if it stalls, nudge forward and retry once."""
-    if spin_motor_for(toggle, REVERSE, 360, 100, TOGGLE_TIMEOUT_MS, "TOGGLE FIRST TRY"):
-        return True
-
-    # The first flip did not finish. Move the robot forward a little to unload
-    # the toggle, pause, then make one more attempt. Keep this short for auton.
-    print("TOGGLE RETRY: nudging forward 2 inches")
-    pid_drive(2)
-    wait(150, MSEC)
-
-    if spin_motor_for(toggle, REVERSE, 360, 100, TOGGLE_TIMEOUT_MS, "TOGGLE RETRY"):
-        print("TOGGLE RETRY SUCCEEDED")
-        return True
-
-    print("TOGGLE FAILED AFTER RETRY - continuing auton")
-    return False
-
-
-def drop_cone():
-    """Open the claw to drop the cone. Gives up after CLAW_TIMEOUT_MS if stuck."""
-    spin_motor_for(claw, CLAW_OPEN_DIRECTION, 180, 100, CLAW_TIMEOUT_MS, "CLAW")
-
-# ============================================================================ #
 #  AUTONOMOUS ROUTINES
 #
 #  Every preset is a complete, stand-alone routine - autonomous() runs exactly
@@ -429,14 +371,14 @@ def auton_left_drop():
     """Left start: flip the toggle, drive to the goal, drop the cone."""
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    flip_toggle()                                          # flip the toggle (one full turn)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(-90)                                          # turn left to face the goal
     wait(500, MSEC)
     pid_drive(20)                                          # approach the goal
     wait(1500, MSEC)                                       # pause so the robot is still
-    drop_cone()                                            # open the claw: cone dropped
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
 
 
 def auton_left_middle():
@@ -444,14 +386,14 @@ def auton_left_middle():
     # ---- drop (same steps as auton_left_drop) ----
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    flip_toggle()                                          # flip the toggle (one full turn)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(-90)                                          # turn left to face the goal
     wait(500, MSEC)
     pid_drive(20)                                          # approach the goal
     wait(1500, MSEC)                                       # pause so the robot is still
-    drop_cone()                                            # open the claw: cone dropped
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
 
     # ---- middle ----
     wait(1500, MSEC)                                       # let the cone settle
@@ -466,17 +408,17 @@ def auton_right_drop():
     """Right start: flip the toggle twice, drive to the goal, drop the cone."""
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    flip_toggle()                                          # flip the toggle (one full turn)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
     pid_drive(2)                                           # small forward/back nudge
     pid_drive(-2)                                          #   between the two flips
-    flip_toggle()                                          # flip the toggle again
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle again
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(90)                                           # turn right to face the goal
     wait(500, MSEC)
     pid_drive(20)                                          # approach the goal
     wait(1500, MSEC)                                       # pause so the robot is still
-    drop_cone()                                            # open the claw: cone dropped
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
 
 
 def auton_right_middle():
@@ -484,17 +426,17 @@ def auton_right_middle():
     # ---- drop (same steps as auton_right_drop) ----
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    flip_toggle()                                          # flip the toggle (one full turn)
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
     pid_drive(2)                                           # small forward/back nudge
     pid_drive(-2)                                          #   between the two flips
-    flip_toggle()                                          # flip the toggle again
+    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle again
     pid_drive(16)                                          # CHECK: auton_right_drop uses 12 here
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(90)                                           # turn right to face the goal
     wait(500, MSEC)
     pid_drive(20)                                          # approach the goal
     wait(1500, MSEC)                                       # pause so the robot is still
-    drop_cone()                                            # open the claw: cone dropped
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
 
     # ---- middle ----
     wait(1500, MSEC)                                       # let the cone settle
