@@ -317,75 +317,7 @@ def drop():
 # ============================================================================ #
 
 
-def auton_short():
-    print("AUTO: drive 12 in")
-    if not pid_drive(12):
-        print("AUTO FAILED: drive 12 in")
-        return False
 
-    print("AUTO: turn 90 deg")
-    if not pid_turn(90):
-        print("AUTO FAILED: turn 90 deg")
-        return False
-
-    print("AUTO: drive 14 in")
-    if not pid_drive(14):
-        print("AUTO FAILED: drive 14 in")
-        return False
-
-    return True
-
-
-def auton_full(side):
-    """side = +1 for RIGHT route, -1 for mirrored LEFT route."""
-    steps = (
-        ("drive 15 in", lambda: pid_drive(15)),
-        ("initial turn", lambda: pid_turn(-55.1 * side)),
-        ("drive 28.8 in", lambda: pid_drive(28.8)),
-        ("turn toward cone 1", lambda: pid_turn(-34.9 * side)),
-        ("drive to cone 1", lambda: pid_drive(23.6)),
-    )
-    for label, action in steps:
-        print("AUTO: " + label)
-        if not action():
-            print("AUTO FAILED: " + label)
-            return False
-
-    pick_up()
-    print("AUTO: return from cone 1")
-    if not pid_turn(180 * side) or not pid_drive(23.6):
-        print("AUTO FAILED: return from cone 1")
-        return False
-    drop()
-
-    print("AUTO: turn toward cone 2")
-    if not pid_turn(-90 * side):
-        print("AUTO FAILED: turn toward cone 2")
-        return False
-    print("AUTO: drive to cone 2")
-    if not pid_drive(23.6):
-        print("AUTO FAILED: drive to cone 2")
-        return False
-    pick_up()
-
-    print("AUTO: return from cone 2")
-    if not pid_turn(180 * side) or not pid_drive(23.6):
-        print("AUTO FAILED: return from cone 2")
-        return False
-    drop()
-
-    print("AUTO: drive to wall pin")
-    if not pid_drive(21.5):
-        print("AUTO FAILED: drive to wall pin")
-        return False
-    pick_up()
-
-    print("AUTO: return from wall pin")
-    if not pid_turn(180 * side) or not pid_drive(21.5):
-        print("AUTO FAILED: return from wall pin")
-        return False
-    drop()
-    return True
 
 # ============================================================================ #
 #  COMPETITION CALLBACKS
@@ -438,7 +370,6 @@ def auton():
     toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
     pid_drive(12)
     wait(100, MSEC)
-
     pid_turn(-90)
     wait(500, MSEC)
     pid_drive(20)
@@ -446,10 +377,6 @@ def auton():
     claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
     wait(1500, MSEC)
     pid_drive(-20)
-    wait(100, MSEC)
-    pid_turn(90)
-    wait(500, MSEC)
-    pid_drive(35)
 
 
 def user_control():
@@ -526,5 +453,5 @@ def user_control():
 # ============================================================================ #
 
 competition = Competition(user_control, auton)
-auton()
 pre_auton()
+''
