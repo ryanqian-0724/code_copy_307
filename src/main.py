@@ -59,7 +59,7 @@ AUTON_ROUTINES = (
 )
 # The preset that is already selected when the program starts. If nobody
 # presses Up / Down, this is the one that runs. It must match a name above.
-AUTON_DEFAULT = "RIGHT_DROP"
+AUTON_DEFAULT = "RIGHT_DROP_MID"
 
 # ---- Test mode ------------------------------------------------------------------
 # True  = the Right button runs the selected autonomous preset during driver
@@ -120,7 +120,7 @@ INERTIAL_CALIBRATE_TIMEOUT_MS = 5000     # give up waiting after this long
 # These values come from auton-left.py / auton-right.py.
 DRIVE_KP = 0.4
 DRIVE_KD = 0.0
-DRIVE_MAX_SPEED = 50                     # percent: top speed while driving in auton
+DRIVE_MAX_SPEED = 80                     # percent: top speed while driving in auton
 DRIVE_TOLERANCE_DEG = 3                  # "close enough", in motor degrees (about 0.1 in)
 DRIVE_TIMEOUT_BASE_MS = 1000             # a drive is abandoned after
 DRIVE_TIMEOUT_MS_PER_IN = 80             #   BASE + (distance in inches * PER_IN) ms
@@ -371,7 +371,10 @@ def auton_left_drop():
     """Left start: flip the toggle, drive to the goal, drop the cone."""
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT) 
+    pid_drive(2)
+    pid_drive(-2)
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT)  # flip the toggle (one full turn)
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(-90)                                          # turn left to face the goal
@@ -386,10 +389,10 @@ def auton_left_middle():
     # ---- drop (same steps as auton_left_drop) ----
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT) 
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT) 
     pid_drive(2)
     pid_drive(-2)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)  # flip the toggle (one full turn)
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT)  # flip the toggle (one full turn)
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(-90)                                          # turn left to face the goal
@@ -411,10 +414,10 @@ def auton_right_drop():
     """Right start: flip the toggle twice, drive to the goal, drop the cone."""
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
     pid_drive(2)                                           # small forward/back nudge
     pid_drive(-2)                                          #   between the two flips
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle again
+    toggle.spin_for(FORWARD, 360, DEGREES, 100, PERCENT)   # flip the toggle again
     pid_drive(12)                                          # drive toward the goal
     wait(100, MSEC)                                        # short pause so the robot is still
     pid_turn(90)                                           # turn right to face the goal
@@ -429,20 +432,18 @@ def auton_right_middle():
     # ---- drop (same steps as auton_right_drop) ----
     pid_drive(0.85)                                        # small step off the wall
     claw.set_position(0, DEGREES)                          # reset the claw's position counter
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
-    pid_drive(2)                                           # small forward/back nudge
-    pid_drive(-2)                                          #   between the two flips
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)   # flip the toggle again
+    toggle.spin_for(FORWARD, 500, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+   # flip the toggle again
     pid_drive(16)                                          # CHECK: auton_right_drop uses 12 here
     wait(100, MSEC)                                        # short pause so the robot is still
-    pid_turn(90)                                           # turn right to face the goal
+    pid_turn(92)                                           # turn right to face the goal
     wait(500, MSEC)
-    pid_drive(20)                                          # approach the goal
-    wait(1500, MSEC)                                       # pause so the robot is still
+    pid_drive(19)                                          # approach the goal
+    wait(500, MSEC)                                       # pause so the robot is still
     claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
 
     # ---- middle ----
-    wait(1500, MSEC)                                       # let the cone settle
+    wait(500, MSEC)                                       # let the cone settle
     pid_drive(-20)                                         # back away from the goal
     wait(100, MSEC)
     pid_turn(-90)                                          # turn left, back to the start heading
@@ -553,8 +554,8 @@ def user_control():
         if DRIVE_MODE == "split_arcade":
             power = apply_deadband(controller.axis3.position())    # forward / back
             turn = apply_deadband(controller.axis1.position())     # left / right
-            left_power = clamp(power + turn, -75, 75)              # capped at 75 %
-            right_power = clamp(power - turn, -75, 75)
+            left_power = clamp(power + turn, -100, 100)              # capped at 100 %
+            right_power = clamp(power - turn, -100, 100 )
         else:                                                      # tank drive
             left_power = apply_deadband(controller.axis3.position())
             right_power = apply_deadband(controller.axis2.position())

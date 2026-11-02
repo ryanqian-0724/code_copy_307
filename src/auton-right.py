@@ -151,27 +151,27 @@ CLAW_TIME = 400
 SIDE = "RIGHT"
 
 def auton():
-    pid_drive(0.85)
-    claw.set_position(0, DEGREES)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(2)
-    pid_drive(-2)
-    toggle.spin_for(REVERSE, 360, DEGREES, 100, PERCENT)
-    pid_drive(16)
-    wait(100, MSEC)
-    pid_turn(90)
+    pid_drive(0.85)                                        # small step off the wall
+    claw.set_position(0, DEGREES)                          # reset the claw's position counter
+    toggle.spin_for(FORWARD, 500, DEGREES, 100, PERCENT)   # flip the toggle (one full turn)
+    pid_drive(2)                                           # small forward/back nudge
+    pid_drive(-2)                                          #   between the two flips
+    toggle.spin_for(FORWARD, 500, DEGREES, 100, PERCENT)   # flip the toggle again
+    pid_drive(16)                                          # CHECK: auton_right_drop uses 12 here
+    wait(100, MSEC)                                        # short pause so the robot is still
+    pid_turn(90)                                           # turn right to face the goal
     wait(500, MSEC)
-    pid_drive(20)
-    wait(1500, MSEC)
-    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)
-    wait(1500, MSEC)
-    pid_drive(-20)
+    pid_drive(20)                                          # approach the goal
+    wait(1500, MSEC)                                       # pause so the robot is still
+    claw.spin_for(REVERSE, 180, DEGREES, 100, PERCENT)     # open the claw: cone dropped
+
+    # ---- middle ----
+    wait(1500, MSEC)                                       # let the cone settle
+    pid_drive(-20)                                         # back away from the goal
     wait(100, MSEC)
-    pid_turn(-90)
+    pid_turn(-90)                                          # turn left, back to the start heading
     wait(500, MSEC)
-    pid_drive(35)
-
-
+    pid_drive(35)      
 
 def autonomous():
     auton()

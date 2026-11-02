@@ -59,7 +59,7 @@ AUTON_ROUTINES = (
 )
 # The preset that is already selected when the program starts. If nobody
 # presses Up / Down, this is the one that runs. It must match a name above.
-AUTON_DEFAULT = "NONE"
+AUTON_DEFAULT = "LEFT_DROP_MID"
 
 # ---- Test mode ------------------------------------------------------------------
 # True  = the Right button runs the selected autonomous preset during driver
